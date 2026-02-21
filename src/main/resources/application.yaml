@@ -1,0 +1,10 @@
+spring:
+  couchbase:
+    connection-string: couchbase://127.0.0.1
+    username: admin
+    password: password
+    bucket-name: auth_bucket
+
+  data:
+    couchbase:
+      auto-index: true
