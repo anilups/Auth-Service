@@ -3,6 +3,7 @@ import com.example.authservice.constants.Constants;
 import com.example.authservice.dto.request.LoginRequest;
 import com.example.authservice.dto.request.RefreshTokenRequest;
 import com.example.authservice.dto.request.RegisterRequest;
+import com.example.authservice.dto.request.ResetPasswordRequest;
 import com.example.authservice.dto.resp.ApiResponse;
 import com.example.authservice.dto.resp.AuthResponse;
 import com.example.authservice.service.AuthService;
@@ -50,5 +51,34 @@ public class AuthController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<String>> testAdmin() {
         return ResponseEntity.ok(ApiResponse.success("Admin endpoint accessed", "Hello Admin!"));
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<String>> logout(@RequestBody RefreshTokenRequest request) {
+
+        authService.logout(request.getRefreshToken());
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Logout successful", null)
+        );
+    }
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<String>> verifyEmail(@RequestParam String token) {
+        authService.verifyEmail(token);
+        return ResponseEntity.ok(ApiResponse.success("Email verified", null));
+    }
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<String>> forgotPassword(@RequestParam String email) {
+        authService.sendPasswordReset(email);
+        return ResponseEntity.ok(ApiResponse.success("Reset email sent", null));
+    }
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<String>> resetPassword(
+            @RequestBody ResetPasswordRequest request) {
+
+        authService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Password reset successful", null)
+        );
     }
 }
