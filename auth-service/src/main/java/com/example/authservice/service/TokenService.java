@@ -7,7 +7,6 @@ import com.example.authservice.exception.CustomException;
 import com.example.authservice.repo.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -18,8 +17,8 @@ public class TokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
-    //@Transactional
     public RefreshTokenDocument createRefreshToken(String userId) {
+
         RefreshTokenDocument refreshToken = RefreshTokenDocument.builder()
                 .id(UUID.randomUUID().toString())
                 .token(UUID.randomUUID().toString())
@@ -32,20 +31,30 @@ public class TokenService {
     }
 
     public RefreshTokenDocument verifyExpiration(RefreshTokenDocument token) {
+
         if (token.isExpired()) {
             refreshTokenRepository.delete(token);
             throw CustomException.unauthorized("Refresh token expired. Please login again");
         }
+
         return token;
     }
 
     public RefreshTokenDocument findByToken(String token) {
+
         return refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> CustomException.notFound("Invalid refresh token"));
     }
 
-   // @Transactional
     public void deleteByUserId(String userId) {
         refreshTokenRepository.deleteByUserId(userId);
+    }
+
+    public void deleteByToken(String token) {
+
+        RefreshTokenDocument refreshToken = refreshTokenRepository.findByToken(token)
+                .orElseThrow(() -> CustomException.notFound("Invalid refresh token"));
+
+        refreshTokenRepository.delete(refreshToken);
     }
 }
