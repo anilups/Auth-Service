@@ -1,6 +1,7 @@
 package com.example.authservice.dto.resp;
 
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,9 +15,15 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class ApiResponse<T> {
 
+    @Schema(example = "true")
     private boolean success;
+
+    @Schema(example = "Operation completed successfully")
     private String message;
+
     private T data;
+
+    @Schema(example = "2026-04-08T12:00:00")
     private LocalDateTime timestamp;
 
     public static <T> ApiResponse<T> success(String message, T data) {
